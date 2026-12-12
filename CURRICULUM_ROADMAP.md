@@ -82,6 +82,7 @@
 - [x] `06-evaluation/02-llm-as-judge/` ([CHALLENGE.md](06-evaluation/02-llm-as-judge/CHALLENGE.md)) · [ ] Challenge `06-02`
 - [x] `06-evaluation/03-trajectory-eval/` ([CHALLENGE.md](06-evaluation/03-trajectory-eval/CHALLENGE.md)) · [ ] Challenge `06-03`
 - [x] `06-evaluation/04-regression-suite/` ([CHALLENGE.md](06-evaluation/04-regression-suite/CHALLENGE.md)) · [ ] Challenge `06-04`
+- [x] **NEW** `06-evaluation/05-reliability-mutants-and-trace-clustering/` — `pass^k` consistency, `Harbor`/`ABC` mutant auditing, `macro_mcc` defect calibration & `Hodoscope`/`Docent` trace forensics · *Domain: FinOps Refund & Analytics QA* ([README](06-evaluation/05-reliability-mutants-and-trace-clustering/README.md)) · [ ] Challenge `06-05` ([CHALLENGE.md](06-evaluation/05-reliability-mutants-and-trace-clustering/CHALLENGE.md))
 
 ### 07 · Async & Streaming (`07-async/`)
 - [x] `07-async/01-async-tool-calls/` ([CHALLENGE.md](07-async/01-async-tool-calls/CHALLENGE.md)) · [ ] Challenge `07-01`
@@ -100,11 +101,13 @@
 - [x] `09-real-tools/02-code-execution-tool/` ([CHALLENGE.md](09-real-tools/02-code-execution-tool/CHALLENGE.md)) · [ ] Challenge `09-02`
 - [x] `09-real-tools/03-file-system-tools/` ([CHALLENGE.md](09-real-tools/03-file-system-tools/CHALLENGE.md)) · [ ] Challenge `09-03`
 - [x] `09-real-tools/04-mcp-server/` ([CHALLENGE.md](09-real-tools/04-mcp-server/CHALLENGE.md)) · [ ] Challenge `09-04`
+- [x] **NEW** `09-real-tools/05-programmatic-tool-calling-and-diffs/` — `CodeAct` `run_python` sandbox + out-of-sandbox `MCP_API_KEY` credential broker + simplified unified diffs + orphaned `tool_call_id` crash recovery · *Domain: Pricing Patch & Batch Simulator* ([README](09-real-tools/05-programmatic-tool-calling-and-diffs/README.md)) · [ ] Challenge `09-05` ([CHALLENGE.md](09-real-tools/05-programmatic-tool-calling-and-diffs/CHALLENGE.md))
 
 ### 10 · Security (`10-security/`)
 - [x] `10-security/01-prompt-injection/` ([CHALLENGE.md](10-security/01-prompt-injection/CHALLENGE.md)) · [ ] Challenge `10-01`
 - [x] `10-security/02-input-sanitization/` ([CHALLENGE.md](10-security/02-input-sanitization/CHALLENGE.md)) · [ ] Challenge `10-02`
 - [x] `10-security/03-tool-sandboxing/` ([CHALLENGE.md](10-security/03-tool-sandboxing/CHALLENGE.md)) · [ ] Challenge `10-03`
+- [x] **NEW** `10-security/04-ai-control-and-earned-autonomy/` — Bayes base-rate alert precision, pre-exec `AI Control`, dual-agent `OpenShell` isolation (`AgentDojo`/Artifactory defense), `Earned Autonomy` `L1`–`L5` & `ToM-SWE` risk diffs · *Domain: Adversarial SRE Release Guard* ([README](10-security/04-ai-control-and-earned-autonomy/README.md)) · [ ] Challenge `10-04` ([CHALLENGE.md](10-security/04-ai-control-and-earned-autonomy/CHALLENGE.md))
 
 ### 11 · Prompting & Structured Output (`11-prompting/`)
 - [x] `11-prompting/01-structured-outputs/` ([CHALLENGE.md](11-prompting/01-structured-outputs/CHALLENGE.md)) · [ ] Challenge `11-01`
@@ -117,6 +120,8 @@
 - [x] `12-memory/03-episodic-memory/` ([CHALLENGE.md](12-memory/03-episodic-memory/CHALLENGE.md)) · [ ] Challenge `12-03`
 - [x] **NEW** `12-memory/04-langgraph-store/` — Native LangGraph `BaseStore` / `InMemoryStore` cross-thread namespaces + semantic search · *Domain: Adaptive Coding/Study Mentor* ([README](12-memory/04-langgraph-store/README.md))
 - [ ] 🎯 Challenge `12-04`: Multi-User Namespace Isolation & Preference Update Across Threads ([CHALLENGE.md](12-memory/04-langgraph-store/CHALLENGE.md))
+- [x] **NEW** `12-memory/05-online-skill-induction-and-mem0/` — `Mem0` CRUD conflict resolution (`ADD`/`UPDATE`/`DELETE`/`NOOP`) + `ASI`/`SkillWeaver` Python skill induction & AST/unit-test gate + `ReasoningBank` cautions + `TroVE` pruning · *Domain: Self-Evolving FinOps Invoice Ops* ([README](12-memory/05-online-skill-induction-and-mem0/README.md))
+- [ ] 🎯 Challenge `12-05`: Self-Improving Data-Cleaning Ops Agent ([CHALLENGE.md](12-memory/05-online-skill-induction-and-mem0/CHALLENGE.md))
 
 ### 13 · Protocols (`13-protocols/`)
 - [x] `13-protocols/01-message-passing/` ([CHALLENGE.md](13-protocols/01-message-passing/CHALLENGE.md)) · [ ] Challenge `13-01`
@@ -176,6 +181,14 @@
 - [x] `18-multimodal-and-serving/03-fastapi-sse-agent-server/` — FastAPI SSE streaming (`astream_events`) + `POST /threads/{id}/resume` · *Domain: Production Ops API* ([README](18-multimodal-and-serving/03-fastapi-sse-agent-server/README.md))
 - [ ] 🎯 Challenge `18-03`: End-to-End Client Pause on `interrupt()` → HTTP Resume → Completion ([CHALLENGE.md](18-multimodal-and-serving/03-fastapi-sse-agent-server/CHALLENGE.md))
 
+### 22 · Search & Inference (`22-search-and-inference/`) — *CMU 11-768 Frontier Track*
+- [x] `22-search-and-inference/01-search-reranking-and-rlm/` — `MBR-Exec` consensus + `PDR` tournament voting + `RLM` Python REPL offloading + `WebDreamer` 1-step lookahead · *Domain: Code Synthesis & 300KB Production Log Triage* ([README](22-search-and-inference/01-search-reranking-and-rlm/README.md))
+- [ ] 🎯 Challenge `22-01`: 200KB Outage & SQL Billing Investigator (`MBR-Exec` SQL + AST-guarded `RLM` REPL + `PDR` + Reversible Remediation) ([CHALLENGE.md](22-search-and-inference/01-search-reranking-and-rlm/CHALLENGE.md))
+
+### 23 · Agent Post-Training & RL Systems (`23-agent-training-and-rl/`) — *CMU 11-768 Frontier Track*
+- [x] `23-agent-training-and-rl/01-sft-grpo-and-async-rl-lab/` — Assistant-only trajectory loss masking (`m_t`), `Sequence Extension` `<think>` break detection, `TITO` drift checks, PyTorch `REINFORCE` vs. `GRPO` vs. `Dr. GRPO + DAPO`, bounded-staleness `asyncio.Queue` & `Composer 2.5` turn feedback · *Domain: Number-Search RL Gym* ([README](23-agent-training-and-rl/01-sft-grpo-and-async-rl-lab/README.md))
+- [ ] 🎯 Challenge `23-01`: Craft-Environment RL (`TextCraft-lite`) & Targeted Turn-Level Feedback Trainer ([CHALLENGE.md](23-agent-training-and-rl/01-sft-grpo-and-async-rl-lab/CHALLENGE.md))
+
 ---
 
 ## Part 4 · Teaching Track Additions (`teaching/`)
@@ -188,7 +201,11 @@
 - [x] `teaching/concept-cards/T-20-deep-agents-harness.md` — `write_todos`, Backends & Context Eviction
 - [x] `teaching/concept-cards/T-21-skills-and-base-store.md` — `SKILL.md` Progressive Disclosure & `BaseStore`
 - [x] `teaching/concept-cards/T-22-hybrid-rag-and-multimodal.md` — BM25 + RRF & Multimodal Loops
-- [x] Update [teaching/analogies/agent-analogies-master.md](teaching/analogies/agent-analogies-master.md) & [teaching/study-questions/all-self-checks.md](teaching/study-questions/all-self-checks.md) for `T-15`..`T-22`
+- [x] `teaching/concept-cards/T-23-search-reranking-and-rlm.md` — Test-Time Search (`MBR-Exec`), `PDR` Tournament Voting & `RLM` Context Offloading
+- [x] `teaching/concept-cards/T-24-reliability-and-forensics.md` — Reliability (`pass^k`), Mutant Verifier Auditing (`macro_mcc`) & `Docent`/`Hodoscope` Forensics
+- [x] `teaching/concept-cards/T-25-programmatic-tools-and-diffs.md` — Programmatic Tool Calling (`CodeAct`), Simplified Unified Diffs & Credential Brokering
+- [x] `teaching/concept-cards/T-26-agent-sft-rl-and-systems.md` — Agent Post-Training (`SFT`, `GRPO`/`Dr. GRPO`, `Async RL`, `TITO` & Serving)
+- [x] Update [teaching/analogies/agent-analogies-master.md](teaching/analogies/agent-analogies-master.md) & [teaching/study-questions/all-self-checks.md](teaching/study-questions/all-self-checks.md) for `T-15`..`T-26`
 
 ---
 

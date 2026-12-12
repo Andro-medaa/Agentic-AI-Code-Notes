@@ -154,6 +154,25 @@
 
 ---
 
+## 🧠 Phase 9 — CMU 11-768 Frontier Agent Track (Building One-by-One)
+
+> Track module details in [CURRICULUM_ROADMAP.md](CURRICULUM_ROADMAP.md) and source gaps in [resources/cmu-11-768/GAP_ANALYSIS_INSIGHT.md](resources/cmu-11-768/GAP_ANALYSIS_INSIGHT.md).
+
+- [x] Module 1: `22-search-and-inference/01-search-reranking-and-rlm/` + Concept Card `T-23` (`MBR-Exec`, `PDR`, `RLM`, `WebDreamer` lookahead)
+- [ ] 🎯 Challenge `22-01`: 200KB Outage & SQL Billing Investigator
+- [x] Module 2: `06-evaluation/05-reliability-mutants-and-trace-clustering/` + Concept Card `T-24` (`pass^k`, `macro_mcc`, Mutant Audits, `Docent`/`Hodoscope`)
+- [ ] 🎯 Challenge `06-05`: Production Data-Viz Report Verifier & Regression Forensic Audit
+- [x] Module 3 (`P0`): `12-memory/05-online-skill-induction-and-mem0/` (`ASI`/`SkillWeaver`, `Mem0` CRUD, `ReasoningBank` + `TroVE`)
+- [ ] 🎯 Challenge `12-05`: Self-Improving Data-Cleaning Ops Agent
+- [x] Module 4 (`P1`): `09-real-tools/05-programmatic-tool-calling-and-diffs/` + Concept Card `T-25` (`CodeAct`/`run_python`, Unified Diffs, Credential Brokering)
+- [ ] 🎯 Challenge `09-05`: Sandboxed SWE Patch & Batch Schedule Agent
+- [x] Module 5 (`P1`): `10-security/04-ai-control-and-earned-autonomy/` (`AI Control`, `OpenShell`, Base-Rate Precision, Earned Autonomy 1–5)
+- [ ] 🎯 Challenge `10-04`: Adversarial SRE Incident & Release Containment Guard
+- [x] Module 6 (`P2`): `23-agent-training-and-rl/01-sft-grpo-and-async-rl-lab/` + Concept Card `T-26` (`SFT`, `GRPO`/`Dr. GRPO`, `DAPO`, `Async RL` & `TITO`)
+- [ ] 🎯 Challenge `23-01`: Craft-Environment RL (`TextCraft-lite`) & Targeted Turn-Level Feedback Trainer
+
+---
+
 ## 🧑‍🏫 Teaching Track
 
 ### Concept Cards to Write
@@ -215,4 +234,4 @@
 > Add your own notes here as you work through each phase. Date them.
 
 ---
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-12*

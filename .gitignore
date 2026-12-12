@@ -32,3 +32,7 @@ chroma_db/
 # Offloaded tool artifacts
 artifacts/
 screenshots/
+
+# External heavy course slide PDFs (Markdown digests & insights stay tracked)
+resources/cmu-11-768/**/*.pdf
+resources/cmu-11-768/**/*.pptx

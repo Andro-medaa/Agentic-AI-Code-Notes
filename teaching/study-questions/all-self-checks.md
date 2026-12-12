@@ -112,3 +112,20 @@ All concept self-check questions compiled in one place for solo review and frien
 - **FastAPI SSE Agent Server (`18-multimodal-and-serving/03-fastapi-sse-agent-server`):**
   - **Lab check (`18-03`):** Why should an async FastAPI agent server use `AsyncSqliteSaver` inside `lifespan` instead of sync `SqliteSaver`, and how does the SSE generator distinguish a mid-run `interrupt()` pause from normal completion?
 
+
+---
+
+## Phase 9 · Frontier Agent Concepts (`CMU 11-768` Track)
+
+- **T-23 · Test-Time Search, Tournament Voting & `RLM` Context Offloading (`22-search-and-inference/01-search-reranking-and-rlm`):**
+  *Why does clustering candidates by execution output (`MBR-Exec`) outperform text-level majority voting on coding tasks — and why does keeping a 200KB log inside a Python REPL variable (`RLM`) outperform repeatedly summarizing that log into chat history?*
+- **T-24 — Reliability (`pass^k`), Mutant Verifier Auditing & Trace Forensics:**  
+  *Why can a `66.7% pass@1` agent collapse to near-zero `pass^4`, why must every deterministic verifier be tested against an intentionally defective `bypass_mutant` + calibrated with `macro_mcc`, and how do `Hodoscope` density-diffing and `Docent` pairwise synthesis beat sequential log reading?*
+- **12-05 (`T-21+`) — Online Skill Induction, `Mem0` CRUD & `TroVE` Pruning:**  
+  *Why does compiling verified Python skills (`ASI`/`SkillWeaver`) outperform natural-language workflow tips (`AWM`) on repetitive tasks, and why must `Mem0` run `UPDATE`/`DELETE` conflict resolution while `TroVE` prunes under-used skills?*
+- **T-25 — Programmatic Tool Calling, Unified Diffs & Credential Brokering:**  
+  *Why do simplified unified diffs (`@@ ... @@`) beat `SEARCH/REPLACE`, how does `CodeAct` cut tool round-trips while keeping `UPSTREAM_SECRET` out of `subprocess.env`, and why can an orphaned `tool_call_id` brick a persisted agent thread?*
+- **10-04 (`T-14+`) — `AI Control`, Containment Boundaries & Earned Autonomy:**  
+  *Why does a runtime monitor with `90%` recall and `1%` false-positive rate still produce `>52%` false alerts at a `1%` base attack rate, and why must `OpenShell` / dual-agent boundaries strip shared mutable scratchpads alongside end-of-tool-output injections?*
+- **T-26 — Agent Post-Training (`SFT`, `Dr. GRPO`, `Async RL` & `TITO`):**  
+  *Why must SFT/RL set `m_t = 0` on environment observations with `L-1:L-1+c` target shifting, how does `<think>`-stripping break Sequence Extension, and why do `Dr. GRPO` + `DAPO` + `PPO` clipping stabilize async agent RL?*

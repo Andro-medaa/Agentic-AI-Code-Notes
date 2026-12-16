@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 from typing import Any
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from deepagents import create_deep_agent
 from dotenv import load_dotenv
@@ -51,17 +58,7 @@ def run_smoke_tests() -> str:
     return "TESTS_PASSED: All 3 modules pass FastAPI + Pydantic v2 smoke checks."
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# Todo printing helpers
 
 
 def print_todos(label: str, todos: list[dict[str, Any]]) -> None:
@@ -116,7 +113,7 @@ def main() -> None:
 
     print(f"\nObserved {todo_snapshots} live write_todos updates.")
     if final_messages:
-        print(f"\nFinal Agent Summary:\n{extract_text(final_messages[-1].content)}")
+        print(f"\nFinal Agent Summary:\n{fetch_response_text(final_messages[-1])}")
 
 
 if __name__ == "__main__":

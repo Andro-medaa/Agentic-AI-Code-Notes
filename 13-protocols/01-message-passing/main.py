@@ -8,8 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sys
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -44,7 +51,7 @@ async def creator_agent(
             HumanMessage(content=goal),
         ]
     )
-    current_draft = str(draft_resp.content).strip()
+    current_draft = fetch_response_text(draft_resp)
     print(f"[Creator ] Sending draft v1 (corr={corr_id})")
     await outbox.put(
         AgentMessage(
@@ -83,7 +90,7 @@ async def creator_agent(
                     HumanMessage(content=f"Current Draft:\n{current_draft}\n\nCritique:\n{msg.payload}"),
                 ]
             )
-            current_draft = str(revised.content).strip()
+            current_draft = fetch_response_text(revised)
             await outbox.put(
                 AgentMessage(
                     msg_id=uuid.uuid4().hex[:6],
@@ -121,7 +128,7 @@ async def reviewer_agent(
                     HumanMessage(content=msg.payload),
                 ]
             )
-            critique = str(critique_resp.content).strip()
+            critique = fetch_response_text(critique_resp)
             print(f"[Reviewer] Sending CRITIQUE round {rounds}")
             await outbox.put(
                 AgentMessage(

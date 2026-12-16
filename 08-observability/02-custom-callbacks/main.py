@@ -18,7 +18,12 @@ from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import HumanMessage
 from langchain_core.outputs import LLMResult
 
-TRAJ_DIR = Path(__file__).resolve().parent.parent.parent / "06-evaluation" / "03-trajectory-eval"
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+from utils.response_utils import fetch_response_text  # noqa: E402
+
+TRAJ_DIR = ROOT_DIR / "06-evaluation" / "03-trajectory-eval"
 _spec = importlib.util.spec_from_file_location("traj_agent_for_cb", TRAJ_DIR / "main.py")
 assert _spec and _spec.loader
 traj_agent = importlib.util.module_from_spec(_spec)
@@ -28,7 +33,8 @@ _spec.loader.exec_module(traj_agent)
 # Configurable reference pricing in USD per 1M tokens.
 MODEL_PRICING_PER_1M: dict[str, dict[str, float]] = {
     "gemini-2.5-flash": {"input": 0.15, "output": 0.60},
-    "gemini-2.5-pro": {"input": 1.25, "output": 10.00},
+    "gemini-3.8-flash": {"input": 0.15, "output": 0.60},
+    "gemini-3.1-pro-preview": {"input": 1.25, "output": 10.00},
 }
 
 
@@ -231,7 +237,7 @@ def main() -> None:
         config={"callbacks": [tracker]},
     )
 
-    print(f"\nA: {result['messages'][-1].content}")
+    print(f"\nA: {fetch_response_text(result['messages'][-1])}")
     tracker.print_ledger()
     assert len(tracker.steps) >= 3, "Expected multiple LLM + Tool steps tracked."
     assert tracker.total_tokens[0] > 0, "Expected non-zero input token count."

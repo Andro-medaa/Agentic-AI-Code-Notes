@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from deepagents import create_deep_agent
 from deepagents.backends import LocalShellBackend
@@ -32,17 +38,7 @@ def seed_sandbox_workspace() -> None:
     )
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# HITL decision & drive helpers
 
 
 def build_decisions_for_actions(
@@ -101,7 +97,7 @@ def drive_hitl_loop(
         decisions = build_decisions_for_actions(action_requests, reject_execute=reject_execute)
         result = agent.invoke(Command(resume={"decisions": decisions}), config=config)
 
-    return extract_text(result["messages"][-1].content)
+    return fetch_response_text(result["messages"][-1])
 
 
 def main() -> None:

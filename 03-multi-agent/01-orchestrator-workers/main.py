@@ -1,8 +1,16 @@
-import os
 import json
+import os
+import re
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -11,7 +19,7 @@ class WorkerAgent:
     """A specialized worker that only knows how to do one specific type of task."""
     def __init__(self, role: str, instruction: str):
         self.role = role
-        self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash")
+        self.llm = ChatGoogleGenerativeAI(model="gemini-3.8-flash")
         self.system_prompt = SystemMessage(
             content=f"You are a specialized worker acting as a {self.role}.\n{instruction}"
         )
@@ -23,7 +31,7 @@ class WorkerAgent:
         ]
         print(f"   [{self.role.upper()}] Starting task...")
         response = self.llm.invoke(messages)
-        return response.content
+        return fetch_response_text(response)
 
 class OrchestratorAgent:
     """
@@ -34,8 +42,8 @@ class OrchestratorAgent:
         self.workers = workers
         # Orchestrator needs strict output to parse delegations
         self.llm = ChatGoogleGenerativeAI(
-            model="gemini-2.5-pro", 
-            model_kwargs={"response_mime_type": "application/json"}
+            model="gemini-3.8-flash", 
+            response_mime_type="application/json"
         )
         
         worker_descriptions = "\n".join([f"- {name}" for name in workers.keys()])
@@ -69,9 +77,12 @@ Example:
         response = self.llm.invoke(messages)
         
         try:
-            delegation_plan = json.loads(response.content)
+            raw_text = fetch_response_text(response)
+            m = re.search(r"```(?:json)?\s*\n(.*?)```", raw_text, re.DOTALL)
+            clean_json = m.group(1).strip() if m else raw_text
+            delegation_plan = json.loads(clean_json)
             tasks = delegation_plan.get("tasks", [])
-        except json.JSONDecodeError as e:
+        except (json.JSONDecodeError, TypeError) as e:
             print(f"Error parsing delegation plan: {e}")
             return
 

@@ -14,6 +14,11 @@ from pathlib import Path
 
 from langchain_core.messages import HumanMessage
 
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text  # noqa: E402
+
 ASYNC_TOOLS_PATH = Path(__file__).resolve().parent.parent / "01-async-tool-calls" / "main.py"
 _spec = importlib.util.spec_from_file_location("async_tools_module", ASYNC_TOOLS_PATH)
 assert _spec and _spec.loader
@@ -22,19 +27,7 @@ sys.modules["async_tools_module"] = async_tools
 _spec.loader.exec_module(async_tools)
 
 
-def extract_text_from_chunk(content) -> str:
-    """Normalize AIMessageChunk.content (str or list of content blocks) into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts: list[str] = []
-        for block in content:
-            if isinstance(block, str):
-                parts.append(block)
-            elif isinstance(block, dict) and block.get("type") == "text":
-                parts.append(block.get("text", ""))
-        return "".join(parts)
-    return ""
+# Streaming chunk normalization delegates to fetch_response_text(..., strip=False)
 
 
 async def stream_agent_turn(app, question: str) -> dict:
@@ -67,7 +60,7 @@ async def stream_agent_turn(app, question: str) -> dict:
             # Ignore partial tool-call JSON chunks; stream only human-readable text.
             if getattr(chunk, "tool_call_chunks", None):
                 continue
-            text = extract_text_from_chunk(getattr(chunk, "content", ""))
+            text = fetch_response_text(chunk, strip=False)
             if not text:
                 continue
 

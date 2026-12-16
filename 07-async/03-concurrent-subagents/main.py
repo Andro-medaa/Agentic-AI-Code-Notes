@@ -8,8 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -96,7 +103,7 @@ async def run_worker(
             )
             return WorkerOutput(
                 role=task.role,
-                content=str(response.content).strip(),
+                content=fetch_response_text(response),
                 elapsed_s=time.perf_counter() - t0,
             )
         except Exception as exc:
@@ -168,7 +175,7 @@ async def synthesize_brief(
             HumanMessage(content=f"Goal: {goal}\n\nSpecialist Reports:\n{combined}"),
         ]
     )
-    return str(response.content).strip()
+    return fetch_response_text(response)
 
 
 async def main() -> None:

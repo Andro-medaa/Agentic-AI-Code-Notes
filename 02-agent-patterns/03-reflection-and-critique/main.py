@@ -1,7 +1,14 @@
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -48,7 +55,7 @@ If the code has flaws, provide a concise list of actionable feedback for the dev
         
         response = self.llm.invoke(messages)
         # Strip out markdown code blocks if the LLM accidentally includes them
-        code = response.content.replace("```python", "").replace("```", "").strip()
+        code = fetch_response_text(response).replace("```python", "").replace("```", "").strip()
         return code
 
     def review_code(self, request: str, code: str) -> str:
@@ -59,7 +66,7 @@ If the code has flaws, provide a concise list of actionable feedback for the dev
         ]
         
         response = self.llm.invoke(messages)
-        return response.content.strip()
+        return fetch_response_text(response)
 
     def run_reflection_loop(self, user_request: str, max_iterations: int = 3):
         """Runs the Generator-Critic loop until approval or max iterations."""

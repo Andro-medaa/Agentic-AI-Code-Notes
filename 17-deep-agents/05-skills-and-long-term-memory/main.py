@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from deepagents import FilesystemPermission, create_deep_agent
 from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend, StoreBackend
@@ -19,17 +25,7 @@ LESSON_DIR = Path(__file__).resolve().parent
 SKILLS_DIR = LESSON_DIR / "skills"
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# Stream tracing & entrypoint
 
 
 def run_and_trace(agent: Any, prompt: str, thread_id: str) -> str:
@@ -46,7 +42,7 @@ def run_and_trace(agent: Any, prompt: str, thread_id: str) -> str:
                     if tc["name"] in ("read_file", "write_file", "edit_file"):
                         target = tc["args"].get("file_path", "?")
                         print(f"  [Tool: {tc['name']}] path={target}")
-    return extract_text(final_messages[-1].content) if final_messages else ""
+    return fetch_response_text(final_messages[-1]) if final_messages else ""
 
 
 def main() -> None:

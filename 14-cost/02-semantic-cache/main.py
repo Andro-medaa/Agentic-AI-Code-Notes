@@ -8,8 +8,14 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
 import time
 from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
@@ -77,7 +83,7 @@ def query_with_cache(
             HumanMessage(content=query),
         ]
     )
-    answer = str(resp.content).strip()
+    answer = fetch_response_text(resp)
     cache.put(query, answer)
     return {
         "hit": False,

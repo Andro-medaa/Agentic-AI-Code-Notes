@@ -1,7 +1,14 @@
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -41,7 +48,7 @@ class SlidingWindowMemoryAgent:
         # 4. Add the AI's response back to memory
         self.add_to_memory(ai_response)
         
-        return ai_response.content
+        return fetch_response_text(ai_response)
 
 def main():
     if not os.environ.get("GEMINI_API_KEY"):

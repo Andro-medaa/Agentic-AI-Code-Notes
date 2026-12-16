@@ -22,7 +22,11 @@ from langgraph.graph.message import add_messages
 BASIC_RAG_DIR = Path(__file__).resolve().parent.parent / "01-basic-rag"
 if str(BASIC_RAG_DIR) not in sys.path:
     sys.path.insert(0, str(BASIC_RAG_DIR))
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
+from utils.response_utils import fetch_response_text  # noqa: E402
 from ingest import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, get_api_key  # noqa: E402
 
 CHAT_MODEL = "gemini-2.5-flash"
@@ -199,7 +203,7 @@ def run_query(app, label: str, question: str) -> None:
     for q in issued_queries:
         print(f"  -> {q}")
 
-    final_answer = final_state["messages"][-1].content
+    final_answer = fetch_response_text(final_state["messages"][-1])
     print(f"A: {final_answer}")
 
 

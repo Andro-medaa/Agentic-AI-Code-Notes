@@ -1,7 +1,7 @@
 # Concept Card `T-26`: Agent Post-Training (`SFT`, `GRPO`/`Dr. GRPO`, `Async RL`, `TITO` & Serving)
 
 **CMU 11-768 Alignment:** Lectures 3, 8, 9, 11, 12 & 23 · Assignment 3 (`scottyrl`: Sequence Extension, Sync/Async `GRPO`, `TextCraft-Synth`)  
-**Builds On:** [T-23: Test-Time Search & `RLM`](./T-23-search-reranking-and-rlm.md) · [T-24: Reliability (`pass^k`) & Forensics](./T-24-reliability-and-forensics.md)  
+**Builds On:** [T-23: Test-Time Search & `RLM`](./T-23-search-and-rlm.md) · [T-24: Reliability (`pass^k`) & Forensics](./T-24-reliability-and-forensics.md)  
 **Companion Lesson:** [23-agent-training-and-rl/01-sft-grpo-and-async-rl-lab/README.md](../../23-agent-training-and-rl/01-sft-grpo-and-async-rl-lab/README.md)
 
 ---
@@ -50,4 +50,4 @@ loss = -(torch.minimum(ratio * adv, clipped * adv)).sum() / constant_budget
 
 ## 🔗 Next Step in Track
 - Hands-On Lab: [Module 23-01 — Agent Post-Training (`SFT`, `GRPO`/`Dr. GRPO`, `Async RL` & `TITO`)](../../23-agent-training-and-rl/01-sft-grpo-and-async-rl-lab/README.md)
-- Curriculum Roadmap: [CURRICULUM_ROADMAP.md](../../CURRICULUM_ROADMAP.md)
+- Curriculum Guide: [README.md](../../README.md)

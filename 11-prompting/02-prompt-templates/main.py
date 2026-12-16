@@ -8,8 +8,14 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 import yaml
 from dotenv import load_dotenv
@@ -101,7 +107,7 @@ def main() -> None:
         sys_msg, usr_msg = render_prompt(spec, **vars_payload)
         resp = llm.invoke([SystemMessage(content=sys_msg), HumanMessage(content=usr_msg)])
         print(f"\n=== Prompt {spec.name} v{spec.version} ===")
-        print(resp.content)
+        print(fetch_response_text(resp))
 
 
 if __name__ == "__main__":

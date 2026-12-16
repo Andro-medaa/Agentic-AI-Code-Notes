@@ -2,7 +2,14 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
+from pathlib import Path
 from typing import Annotated, Any, TypedDict
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
@@ -45,17 +52,7 @@ class ExtractedInsights(BaseModel):
     )
 
 
-def extract_text(content: Any) -> str:
-    """Normalize string or content-block list responses into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# Memory recall & update graph nodes
 
 
 def recall_and_teach(
@@ -66,7 +63,7 @@ def recall_and_teach(
 ) -> dict:
     """Node 1: Retrieve user profile + semantic mistake memories from BaseStore and reply."""
     user_id = config["configurable"]["user_id"]
-    latest_question = extract_text(state["messages"][-1].content)
+    latest_question = fetch_response_text(state["messages"][-1])
 
     # 1. Exact lookup for durable profile preferences
     profile_ns = ("mentors", user_id, "profile")
@@ -102,7 +99,7 @@ def recall_and_teach(
         )
     )
     reply = llm.invoke([system, *state["messages"]])
-    return {"messages": [AIMessage(content=extract_text(reply.content))]}
+    return {"messages": [AIMessage(content=fetch_response_text(reply))]}
 
 
 def extract_and_save_memories(
@@ -130,7 +127,7 @@ def extract_and_save_memories(
                     "Return null for any field not explicitly evidenced."
                 )
             ),
-            HumanMessage(content=extract_text(user_msg.content)),
+            HumanMessage(content=fetch_response_text(user_msg)),
         ]
     )
 
@@ -196,7 +193,7 @@ def main() -> None:
     )
     print(f"--- Thread 1 (thread_id=session-mon) ---\nUser: {msg_1}")
     out_1 = app.invoke({"messages": [HumanMessage(content=msg_1)]}, config=thread_1)
-    print(f"Mentor: {out_1['messages'][-1].content}\n")
+    print(f"Mentor: {fetch_response_text(out_1['messages'][-1])}\n")
 
     # Thread 2: Brand-new thread on Friday (empty checkpointer history, same user_id!)
     thread_2 = {"configurable": {"thread_id": "session-fri", "user_id": "alex"}}
@@ -207,7 +204,7 @@ def main() -> None:
     print(f"Checkpointer messages in session-fri before invoke: {len(prior_thread_msgs)}")
 
     out_2 = app.invoke({"messages": [HumanMessage(content=msg_2)]}, config=thread_2)
-    print(f"Mentor: {out_2['messages'][-1].content}\n")
+    print(f"Mentor: {fetch_response_text(out_2['messages'][-1])}\n")
 
 
 if __name__ == "__main__":

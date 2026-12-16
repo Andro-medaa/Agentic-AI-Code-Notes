@@ -26,6 +26,10 @@ MCP_SERVER_PATH = (
     / "04-mcp-server"
     / "server.py"
 )
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text  # noqa: E402
 
 
 def _json_schema_to_pydantic(tool_name: str, input_schema: dict) -> type[BaseModel]:
@@ -105,7 +109,7 @@ async def main() -> None:
                 ai_msg = await llm.ainvoke(messages)
                 messages.append(ai_msg)
                 if not isinstance(ai_msg, AIMessage) or not ai_msg.tool_calls:
-                    print(f"\nA: {ai_msg.content}")
+                    print(f"\nA: {fetch_response_text(ai_msg)}")
                     break
                 for call in ai_msg.tool_calls:
                     out = await tools_by_name[call["name"]].ainvoke(call["args"])

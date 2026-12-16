@@ -2,8 +2,14 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
@@ -267,14 +273,7 @@ def answer_query(query: str, parents: list[Document], llm: ChatGoogleGenerativeA
             HumanMessage(content=f"Runbooks:\n{context}\n\nIncident Question: {query}"),
         ]
     )
-    if isinstance(resp.content, list):
-        parts = [
-            block.get("text", "")
-            for block in resp.content
-            if isinstance(block, dict) and block.get("type") == "text"
-        ]
-        return "\n".join(parts).strip()
-    return str(resp.content)
+    return fetch_response_text(resp)
 
 
 def main() -> None:

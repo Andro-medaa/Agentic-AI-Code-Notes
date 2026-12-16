@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from deepagents import FilesystemPermission, create_deep_agent
 from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend, StoreBackend
@@ -32,17 +38,7 @@ def seed_workspace_repo() -> None:
     )
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# Composite VFS & Backend entrypoints
 
 
 def main() -> None:
@@ -101,7 +97,7 @@ def main() -> None:
         },
         config=t1_cfg,
     )
-    print(f"Thread 1 Answer:\n{extract_text(res1['messages'][-1].content)}\n")
+    print(f"Thread 1 Answer:\n{fetch_response_text(res1['messages'][-1])}\n")
 
     # Verify disk file /repo/auth.py stayed untouched!
     disk_auth = (WORKSPACE_REPO / "auth.py").read_text(encoding="utf-8")
@@ -123,7 +119,7 @@ def main() -> None:
         },
         config=t2_cfg,
     )
-    print(f"Thread 2 Answer:\n{extract_text(res2['messages'][-1].content)}\n")
+    print(f"Thread 2 Answer:\n{fetch_response_text(res2['messages'][-1])}\n")
 
 
 if __name__ == "__main__":

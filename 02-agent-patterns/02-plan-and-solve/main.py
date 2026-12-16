@@ -1,8 +1,16 @@
-import os
 import json
+import os
+import re
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -15,8 +23,8 @@ class PlanAndSolveAgent:
     def __init__(self):
         # We use JSON mode so the planner outputs a structured list of steps
         self.planner_llm = ChatGoogleGenerativeAI(
-            model="gemini-2.5-pro", # Using Pro for better planning capabilities
-            model_kwargs={"response_mime_type": "application/json"}
+            model="gemini-3.1-pro-preview",  # Pro tier for stronger strategic planning
+            response_mime_type="application/json",
         )
         # Standard text model for executing the steps
         self.executor_llm = ChatGoogleGenerativeAI(
@@ -54,9 +62,12 @@ Your job is to execute this specific step to the best of your ability and return
         
         response = self.planner_llm.invoke(messages)
         try:
-            plan_data = json.loads(response.content)
+            raw = fetch_response_text(response)
+            m = re.search(r"```(?:json)?\s*\n(.*?)```", raw, re.DOTALL)
+            clean = m.group(1).strip() if m else raw
+            plan_data = json.loads(clean)
             return plan_data.get("steps", [])
-        except json.JSONDecodeError as e:
+        except (json.JSONDecodeError, TypeError) as e:
             print(f"Error parsing plan: {e}")
             return []
 
@@ -74,10 +85,11 @@ Your job is to execute this specific step to the best of your ability and return
             ]
             
             step_result = self.executor_llm.invoke(execution_messages)
-            
+            step_text = fetch_response_text(step_result)
+
             # Update the context with the result of this step for the next step to use
-            print(f"   -> Result: {step_result.content[:100]}... (truncated)")
-            context += f"- Step {i} ({step}) Result:\n{step_result.content}\n\n"
+            print(f"   -> Result: {step_text[:100]}... (truncated)")
+            context += f"- Step {i} ({step}) Result:\n{step_text}\n\n"
             
         print("\n✅ [Executor] All steps completed.")
         return context

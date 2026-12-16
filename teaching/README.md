@@ -4,9 +4,10 @@ Theory-first companion for mastering AI agent concepts without getting lost in b
 
 ## Structure
 
-- `concept-cards/` — One markdown card per concept (`T-01` through `T-22`): one-line idea, real-world analogy, why it matters, minimal code shape, and a self-check question.
+- `concept-cards/` — One markdown card per concept (`T-01` through `T-28`): one-line idea, real-world analogy, why it matters, minimal code shape, and a self-check question.
 - `analogies/` — Master collection of real-world analogies (`agent-analogies-master.md`).
 - `study-questions/` — Compiled self-check questions for study and quiz sessions (`all-self-checks.md`).
+- Full sequential curriculum tracker lives in the root [README.md](../README.md).
 
 ## How to Use
 

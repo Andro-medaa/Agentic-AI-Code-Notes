@@ -293,16 +293,13 @@ def make_llm() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(model=CHAT_MODEL)
 
 
-def _extract_text(content: Any) -> str:
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            str(item["text"]) if isinstance(item, dict) and "text" in item else str(item)
-            for item in content
-            if isinstance(item, str) or (isinstance(item, dict) and "text" in item)
-        )
-    return str(content)
+import sys
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 
 def run_part_a_sft_masking_seq_ext_and_tito() -> dict[str, Any]:
@@ -370,14 +367,14 @@ def run_part_c_async_staleness_and_composer_feedback() -> dict[str, Any]:
         "Turn 1 guessed 1 -> env returned HINT_HIGHER.\n"
         "Turn 2 guessed 2 -> FAILED (scalar reward = 0)."
     )
-    critique = _extract_text(
+    critique = fetch_response_text(
         make_llm().invoke(
             [
                 SystemMessage(content="Act as Composer 2.5 targeted turn-level feedback teacher. Be concise (<=25 words)."),
                 HumanMessage(content=f"Pinpoint which exact turn contradicted environment feedback and what teacher KL should reinforce:\n{failing_traj}"),
             ]
-        ).content
-    ).strip()
+        )
+    )
     print(f"Composer Text Feedback  : {critique[:160]}")
     return {"async_stats": async_res, "composer_feedback_preview": critique[:100]}
 

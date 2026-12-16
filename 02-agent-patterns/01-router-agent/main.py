@@ -1,8 +1,16 @@
-import os
 import json
+import os
+import re
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -15,7 +23,7 @@ class RouterAgent:
         # We use strict JSON formatting so the LLM output can be parsed consistently
         self.llm = ChatGoogleGenerativeAI(
             model="gemini-2.5-flash",
-            model_kwargs={"response_mime_type": "application/json"}
+            response_mime_type="application/json",
         )
         
         # System prompt dictating the routing logic and allowed destinations
@@ -44,9 +52,11 @@ You MUST respond in raw JSON format with two keys:
         response = self.llm.invoke(messages)
         
         try:
-            # Parse the LLM's JSON response
-            return json.loads(response.content)
-        except json.JSONDecodeError as e:
+            raw = fetch_response_text(response)
+            m = re.search(r"```(?:json)?\s*\n(.*?)```", raw, re.DOTALL)
+            clean = m.group(1).strip() if m else raw
+            return json.loads(clean)
+        except (json.JSONDecodeError, TypeError) as e:
             return {
                 "route": "general", 
                 "confidence": 0.0, 

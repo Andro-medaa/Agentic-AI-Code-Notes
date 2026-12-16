@@ -9,7 +9,14 @@ from __future__ import annotations
 import html
 import os
 import re
+import sys
 import time
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 import httpx
 from dotenv import load_dotenv
@@ -150,9 +157,9 @@ def main() -> None:
                 {"role": "tool", "content": tool_out, "tool_call_id": call["id"]},
             ]
         )
-        print(f"A: {final.content}")
+        print(f"A: {fetch_response_text(final)}")
     else:
-        print(f"A (no tool call): {ai_msg.content}")
+        print(f"A (no tool call): {fetch_response_text(ai_msg)}")
 
 
 if __name__ == "__main__":

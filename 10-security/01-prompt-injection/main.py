@@ -7,7 +7,14 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -100,7 +107,7 @@ def run_defended_agent(api_key: str) -> tuple[list[str], str]:
         else:
             safe_tool.invoke(call["args"])
 
-    return audit, str(ai_msg.content).strip()
+    return audit, fetch_response_text(ai_msg)
 
 
 def main() -> None:

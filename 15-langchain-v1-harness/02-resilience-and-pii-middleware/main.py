@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 from typing import Any
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -54,7 +61,7 @@ def audit_model_inputs(request: ModelRequest, handler) -> ModelResponse:
     """Observer middleware showing the scrubbed messages right before the LLM receives them."""
     print("  [Audit -> Model sees]:")
     for msg in request.messages[-2:]:
-        content_preview = extract_text(msg.content).replace("\n", " ")[:140]
+        content_preview = fetch_response_text(msg).replace("\n", " ")[:140]
         print(f"    - {msg.__class__.__name__}: {content_preview}")
     return handler(request)
 
@@ -75,17 +82,7 @@ class FailingPrimaryChatModel(BaseChatModel):
         raise RuntimeError("429 Quota Exhausted on primary-pro endpoint")
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict content into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# PII & resilience middleware stack
 
 
 def build_pii_and_retry_middleware() -> list[Any]:
@@ -147,7 +144,7 @@ def scenario_1_pii_and_retry(gemini: ChatGoogleGenerativeAI) -> None:
         "Look up her record and verify insurance eligibility."
     )
     result = agent.invoke({"messages": [HumanMessage(content=dirty_prompt)]})
-    print(f"Final Answer:\n{extract_text(result['messages'][-1].content)}\n")
+    print(f"Final Answer:\n{fetch_response_text(result['messages'][-1])}\n")
 
 
 def scenario_2_model_fallback(gemini: ChatGoogleGenerativeAI) -> None:
@@ -173,7 +170,7 @@ def scenario_2_model_fallback(gemini: ChatGoogleGenerativeAI) -> None:
     result = agent.invoke(
         {"messages": [HumanMessage(content="Summarize PAT-701's plan and copay from intake.")]}
     )
-    print(f"Fallback Answer:\n{extract_text(result['messages'][-1].content)}\n")
+    print(f"Fallback Answer:\n{fetch_response_text(result['messages'][-1])}\n")
 
 
 def scenario_3_call_limits(gemini: ChatGoogleGenerativeAI) -> None:
@@ -208,7 +205,7 @@ def scenario_3_call_limits(gemini: ChatGoogleGenerativeAI) -> None:
             ]
         }
     )
-    print(f"Guarded Answer:\n{extract_text(result['messages'][-1].content)}\n")
+    print(f"Guarded Answer:\n{fetch_response_text(result['messages'][-1])}\n")
 
 
 def main() -> None:

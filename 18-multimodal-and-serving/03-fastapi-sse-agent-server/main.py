@@ -5,9 +5,15 @@ import asyncio
 import json
 import os
 import socket
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator, Literal, TypedDict
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 import httpx
 import uvicorn
@@ -40,16 +46,7 @@ class DeployState(TypedDict):
     summary: str
 
 
-def extract_text(content: Any) -> str:
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        )
-    return str(content)
+# Graph nodes & FastAPI SSE lifecycle
 
 
 async def plan_rollout(state: DeployState) -> dict:
@@ -61,7 +58,7 @@ async def plan_rollout(state: DeployState) -> dict:
             HumanMessage(content=f"Plan deployment of `{state['service']}` to `{state['target_env']}`."),
         ]
     )
-    return {"rollout_plan": extract_text(resp.content).strip(), "deploy_status": "planned"}
+    return {"rollout_plan": fetch_response_text(resp), "deploy_status": "planned"}
 
 
 async def approval_gate(state: DeployState) -> dict:

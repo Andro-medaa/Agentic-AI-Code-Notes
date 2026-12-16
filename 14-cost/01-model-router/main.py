@@ -2,14 +2,21 @@
 # Phase 6.4.1 — Complexity-Based Model Router.
 # Routes incoming tasks by reasoning complexity: simple lookups/formatting go to
 # gemini-2.5-flash (fast, cheap), while multi-step architecture/trade-off design
-# goes to gemini-2.5-pro, measuring actual token spend vs an all-Pro baseline.
+# goes to gemini-3.1-pro-preview, measuring actual token spend vs an all-Pro baseline.
 
 from __future__ import annotations
 
 import os
+import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -101,7 +108,7 @@ def route_and_answer(
         out_tokens=out_tok,
         actual_cost_usd=actual_cost,
         all_pro_cost_usd=all_pro_cost,
-        answer_preview=str(reply.content).strip().replace("\n", " ")[:90],
+        answer_preview=fetch_response_text(reply).replace("\n", " ")[:90],
     )
 
 

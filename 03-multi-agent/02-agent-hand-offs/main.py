@@ -1,16 +1,23 @@
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
 
 class ConversationalAgent:
     """An agent that participates in a group chat by reading a shared message history."""
-    def __init__(self, name: str, role_description: str):
+    def __init__(self, name: str,role_description: str, model_name: str = "gemini-3.8-flash"):
         self.name = name
-        self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash")
+        self.llm = ChatGoogleGenerativeAI(model=model_name)
         
         # Give the agent its persona and instructions on how to interact with others
         self.system_prompt = SystemMessage(
@@ -23,10 +30,25 @@ If you agree that the final result is perfect and ready, end your message with t
 
     def generate_reply(self, chat_history: list) -> str:
         """Reads the chat history and generates a response."""
-        # Prepend the system prompt to the shared chat history
-        messages = [self.system_prompt] + chat_history
+        # Convert peer turns cleanly & end on a HumanMessage so Gemini never receives
+        # a history ending on a bare AIMessage (which can trigger empty `[]` responses).
+        formatted_history = [
+            msg
+            if isinstance(msg, HumanMessage)
+            or (isinstance(msg, AIMessage) and fetch_response_text(msg).startswith(f"{self.name}:"))
+            else HumanMessage(content=fetch_response_text(msg))
+            for msg in chat_history
+        ]
+        turn_cue = HumanMessage(
+            content=f"It is now your turn, {self.name}. Reply concisely to the discussion above."
+        )
+        messages = [self.system_prompt, *formatted_history, turn_cue]
         response = self.llm.invoke(messages)
-        return response.content
+        text = fetch_response_text(response)
+        if not text:
+            meta = getattr(response, "response_metadata", {})
+            return f"[Empty model output (finish_reason={meta.get('finish_reason', 'unknown')})]"
+        return text
 
 def run_group_chat(topic: str, agents: list[ConversationalAgent], max_rounds: int = 3):
     """Orchestrates a round-robin debate among multiple agents sharing a single state."""
@@ -79,11 +101,13 @@ def main():
     # 1. Define our agents with conflicting but constructive roles
     creator = ConversationalAgent(
         name="Alice (Creator)",
+        model_name="gemini-3.8-flash",
         role_description="Your job is to generate wild, creative ideas and pitch them to the group. Defend your ideas if criticized, but be willing to compromise."
     )
     
     critic = ConversationalAgent(
         name="Bob (Critic)",
+        model_name="gemini-3.1-pro-preview",
         role_description="Your job is to find the flaws in Alice's ideas. Point out logical fallacies, budget constraints, or safety issues. Do not be mean, just highly analytical."
     )
     

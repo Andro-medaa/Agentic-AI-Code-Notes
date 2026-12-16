@@ -1,6 +1,13 @@
 import os
+import sys
+from pathlib import Path
 from typing import Annotated, TypedDict
 from dotenv import load_dotenv
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # LangGraph imports
 from langgraph.graph import StateGraph, START, END
@@ -74,7 +81,7 @@ def main():
     # Stream the output from the graph
     for event in app.stream({"messages": [HumanMessage(content=user_input_1)]}, config):
         for value in event.values():
-            print(f"AI: {value['messages'][-1].content}")
+            print(f"AI: {fetch_response_text(value['messages'][-1])}")
             
     # --- Interaction 2 (State Persistence) ---
     print("\n--- User Turn 2 ---")
@@ -85,7 +92,7 @@ def main():
     # The Checkpointer automatically loads the previous state before running!
     for event in app.stream({"messages": [HumanMessage(content=user_input_2)]}, config):
         for value in event.values():
-            print(f"AI: {value['messages'][-1].content}")
+            print(f"AI: {fetch_response_text(value['messages'][-1])}")
             
     # --- Bonus: The Time Machine! ---
     print("\n--- 🕰️ Time Travel Demonstration ---")

@@ -8,8 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sys
 import time
+from pathlib import Path
 from typing import Annotated, TypedDict
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
@@ -193,7 +200,7 @@ async def main() -> None:
         }
     )
     print(f"Total agent turn time: {time.perf_counter() - t0:.3f}s")
-    print(f"A: {healthy['messages'][-1].content}")
+    print(f"A: {fetch_response_text(healthy['messages'][-1])}")
 
     print("\n=== Part 2B: Live Async Agent (Partial Failure Isolation) ===")
     t1 = time.perf_counter()
@@ -206,7 +213,7 @@ async def main() -> None:
         }
     )
     print(f"Total agent turn time: {time.perf_counter() - t1:.3f}s")
-    print(f"A: {partial['messages'][-1].content}")
+    print(f"A: {fetch_response_text(partial['messages'][-1])}")
 
 
 if __name__ == "__main__":

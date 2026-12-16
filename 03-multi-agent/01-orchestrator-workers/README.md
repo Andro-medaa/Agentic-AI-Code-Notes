@@ -1,6 +1,6 @@
 # Quest 7 · Orchestrator-Worker (`01-orchestrator-workers`)
 
-Implements a hierarchical **Leader + Specialized Workers** architecture (`OrchestratorAgent` on `gemini-2.5-pro` delegating JSON tasks to `WorkerAgent`s on `gemini-2.5-flash`).
+Implements a hierarchical **Leader + Specialized Workers** architecture (`OrchestratorAgent` on `gemini-3.8-flash` delegating JSON tasks to `WorkerAgent`s on `gemini-3.8-flash`).
 
 ## Files
 

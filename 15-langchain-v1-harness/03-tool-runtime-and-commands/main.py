@@ -2,8 +2,15 @@ from __future__ import annotations
 
 import operator
 import os
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Annotated, Any, Literal, NotRequired
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain.agents import AgentState, create_agent
@@ -138,17 +145,7 @@ def upgrade_tenant_plan(
     )
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# Schema & runner helpers
 
 
 def inspect_llm_visible_schemas(tools: list[Any]) -> None:
@@ -192,7 +189,7 @@ def main() -> None:
         },
         context=WorkspaceContext(tenant_id="acme-corp", actor_email="dev@acme.io", role="viewer"),
     )
-    print(f"Answer: {extract_text(res1['messages'][-1].content)}")
+    print(f"Answer: {fetch_response_text(res1['messages'][-1])}")
     print(
         f"State -> active_project={res1.get('active_project')}, "
         f"plan_tier={res1.get('plan_tier')}, applied_changes={res1.get('applied_changes')}\n"
@@ -209,7 +206,7 @@ def main() -> None:
         },
         context=WorkspaceContext(tenant_id="globex-io", actor_email="cto@globex.io", role="admin"),
     )
-    print(f"Answer: {extract_text(res2['messages'][-1].content)}")
+    print(f"Answer: {fetch_response_text(res2['messages'][-1])}")
     print(
         f"State -> active_project={res2.get('active_project')}, "
         f"plan_tier={res2.get('plan_tier')}, applied_changes={res2.get('applied_changes')}\n"

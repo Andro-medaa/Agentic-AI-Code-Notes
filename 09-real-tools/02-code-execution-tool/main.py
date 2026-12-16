@@ -13,6 +13,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
+
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
@@ -133,7 +138,7 @@ def main() -> None:
                 ToolMessage(content=tool_out, tool_call_id=call["id"]),
             ]
         )
-        print(f"A: {final.content}")
+        print(f"A: {fetch_response_text(final)}")
 
 
 if __name__ == "__main__":

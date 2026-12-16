@@ -1,10 +1,12 @@
-# Phase 7.1 · Challenge Quest Bank (`15-challenges`)
+# Standalone Boss Challenges (`19-challenges/`)
 
-Six standalone real-world agent challenges to test your mastery without boilerplate. Attempt each one from scratch before checking the hints in [TODOS.md](../TODOS.md)!
+Eight standalone real-world agent challenges to build from scratch (zero starter boilerplate) after finishing Stages 1–7 in [README.md](../README.md):
 
-1. **Challenge A — The Debugger:** Given a Python traceback + broken snippet, parse the frame, diagnose the root cause, patch it, and explain the fix.
-2. **Challenge B — The Research Synthesizer:** Fetch 3 paper URLs, extract claims, map agreements vs. contradictions, and write a 3-paragraph synthesis.
-3. **Challenge C — The PR Reviewer:** Inspect a GitHub PR diff across 3 focused critique passes (naming/docstrings, bugs, security) into a typed Pydantic review.
-4. **Challenge D — The Meeting Minutes Agent:** Turn a raw meeting transcript into typed decisions, action items (`owner` + `deadline`), open questions, and a 5-sentence summary.
-5. **Challenge E — The Autonomous Fixer:** Given a broken Python repo, loop `read -> run -> observe -> patch` (max 10 iterations) inside a sandbox until `pytest` passes.
-6. **Challenge F — The Interview Coach:** Run a multi-turn AI Systems / Agents technical interview that grades your answers on accuracy + depth with actionable feedback.
+1. **Challenge A — Self-Healing Repo Fixer** *(SWE)*: Parse tracebacks, edit code safely inside a sandbox, run `pytest` iteratively until green (max 10 iterations).
+2. **Challenge B — Parallel Multi-Pass PR Reviewer** *(SWE / Security)*: Fan out across files (`Send(...)`) for naming/style, bugs, and security checks; merge into a typed Pydantic review.
+3. **Challenge C — On-Call SRE Incident Detective** *(SRE)*: Hybrid RAG runbook lookup + SQL/log tool calls + model fallback + structured root-cause escalation.
+4. **Challenge D — Crash-Proof Order & Payment Reconciler** *(FinOps)*: Durable `SqliteSaver`, `interrupt()` above threshold, deterministic `idempotency_key`, reverse Saga rollback.
+5. **Challenge E — The 200KB Context-Bomb Survival Test** *(Data / SQL)*: Process oversized dumps via offloading / DeepAgents VFS eviction / `RLM` REPL without blowing context limits.
+6. **Challenge F — Automated Red-Team Security Harness** *(Security)*: Launch prompt injection, delimiter escape, Unicode smuggling, and path traversal attacks against your own agents.
+7. **Challenge G — Adaptive System-Design Interviewer** *(Coaching)*: Multi-turn technical interviewer backed by `BaseStore` learner profiles + scored rubric feedback.
+8. **Challenge H — Visual UI Bug Hunter** *(Browser / Vision)*: Playwright DOM + screenshot inspection loop flagging visual spec mismatches.

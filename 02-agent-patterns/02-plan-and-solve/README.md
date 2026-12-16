@@ -1,6 +1,6 @@
 # Quest 5 · Plan-and-Solve (`02-plan-and-solve`)
 
-Separates **strategic planning** (`gemini-2.5-pro` generating a JSON `steps` list) from **step-by-step execution** (`gemini-2.5-flash` solving each step sequentially with accumulated context).
+Separates **strategic planning** (`gemini-3.1-pro-preview` generating a JSON `steps` list) from **step-by-step execution** (`gemini-2.5-flash` solving each step sequentially with accumulated context).
 
 ## Files
 

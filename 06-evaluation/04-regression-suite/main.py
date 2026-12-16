@@ -14,6 +14,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
+
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -111,7 +116,7 @@ def run_prompt_version(
             [SystemMessage(content=system_prompt), HumanMessage(content=prompt)]
         )
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
-        candidate_answer = str(answer_msg.content).strip()
+        candidate_answer = fetch_response_text(answer_msg)
 
         verdict = llm_judge.evaluate_answer(
             judge_llm,

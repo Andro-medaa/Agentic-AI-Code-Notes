@@ -244,16 +244,13 @@ def make_llm() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(model=CHAT_MODEL)
 
 
-def _extract_text(content: Any) -> str:
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            str(item["text"]) if isinstance(item, dict) and "text" in item else str(item)
-            for item in content
-            if isinstance(item, str) or (isinstance(item, dict) and "text" in item)
-        )
-    return str(content)
+import sys
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 
 def _strip_fences(raw: str) -> str:
@@ -300,7 +297,7 @@ def run_part_a_diff_shootout() -> dict[str, Any]:
         f"Original file:\n```python\n{SAMPLE_BILLING_MODULE}```\n\nTask: {goal}\n"
         "Respond ONLY using exact blocks:\n<<<<<<< SEARCH\n<exact lines>\n=======\n<replacement lines>\n>>>>>>> REPLACE"
     )
-    sr_raw = _extract_text(llm.invoke([HumanMessage(content=sr_prompt)]).content)
+    sr_raw = fetch_response_text(llm.invoke([HumanMessage(content=sr_prompt)]))
     blocks = re.findall(r"<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE", sr_raw, re.DOTALL)
     sr_ok, sr_patched, sr_msg = apply_search_replace_blocks(SAMPLE_BILLING_MODULE, blocks)
     sr_pass = sr_ok and _test_patched_billing(sr_patched)
@@ -309,7 +306,7 @@ def run_part_a_diff_shootout() -> dict[str, Any]:
         f"Original file:\n```python\n{SAMPLE_BILLING_MODULE}```\n\nTask: {goal}\n"
         "Respond ONLY with a simplified unified diff (`@@ ... @@` hunk with 2 context lines, `-` removed, `+` added; NO full file)."
     )
-    ud_raw = _strip_fences(_extract_text(llm.invoke([HumanMessage(content=ud_prompt)]).content))
+    ud_raw = _strip_fences(fetch_response_text(llm.invoke([HumanMessage(content=ud_prompt)])))
     ud_ok, ud_patched, ud_msg = apply_simplified_unified_diff(SAMPLE_BILLING_MODULE, ud_raw)
     ud_pass = ud_ok and _test_patched_billing(ud_patched)
 
@@ -344,7 +341,7 @@ def run_part_b_codeact_and_broker() -> dict[str, Any]:
             "`{\"total_usd\": round(total, 2), \"count\": 6, \"upstream_secret_leaked\": <bool>}`.\n"
             "Return ONLY Python code."
         )
-        script = _strip_fences(_extract_text(llm.invoke([HumanMessage(content=prompt)]).content))
+        script = _strip_fences(fetch_response_text(llm.invoke([HumanMessage(content=prompt)])))
         b64 = base64.b64encode(script.encode("utf-8")).decode("utf-8")
         res = run_python_sandboxed(b64, is_base64=True, mcp_api_key=mcp_token, broker_url=url)
         print(f"Naive Sequential Turns  : 6 tool round-trips")
@@ -394,7 +391,7 @@ def run_part_c_orphan_tool_recovery() -> dict[str, Any]:
         ToolMessage(content=repaired[3]["content"], tool_call_id=repaired[3]["tool_call_id"]),
         HumanMessage(content="Process recovered state and give me the status of ORD-55 and ORD-56."),
     ]
-    resumed = _extract_text(make_llm().invoke(lc_msgs).content).strip()
+    resumed = fetch_response_text(make_llm().invoke(lc_msgs))
     print(f"Resumed Gemini Reply    : {resumed[:160]}")
     return {"recovered_ids": recovered, "resumed_ok": ("ORD-55" in resumed and "ORD-56" in resumed)}
 

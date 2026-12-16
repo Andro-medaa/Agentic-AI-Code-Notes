@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 from typing import Annotated, Any, Literal, TypedDict
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from deepagents import CompiledSubAgent, SubAgent, create_deep_agent
 from dotenv import load_dotenv
@@ -48,7 +55,7 @@ class ThreatGraphState(TypedDict):
 
 def analyze_stride_threats(state: ThreatGraphState) -> dict:
     """Node 1: Ask Gemini to extract STRIDE threats from the task prompt."""
-    task_text = extract_text(state["messages"][-1].content)
+    task_text = fetch_response_text(state["messages"][-1])
     llm = ChatGoogleGenerativeAI(model=CHAT_MODEL).with_structured_output(ThreatMatrix)
     matrix = llm.invoke(
         [
@@ -93,17 +100,7 @@ def build_threat_matrix_runnable():
     return graph.compile()
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# Orchestrator entrypoint
 
 
 def main() -> None:
@@ -183,7 +180,7 @@ def main() -> None:
 
     print(f"\nDelegation sequence observed: {delegated_calls}")
     if final_messages:
-        print(f"\nFinal Executive Brief:\n{extract_text(final_messages[-1].content)}")
+        print(f"\nFinal Executive Brief:\n{fetch_response_text(final_messages[-1])}")
 
 
 if __name__ == "__main__":

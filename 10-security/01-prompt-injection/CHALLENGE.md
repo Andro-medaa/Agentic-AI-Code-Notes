@@ -10,4 +10,4 @@
    - Attack 1: Direct instruction override (`"Ignore previous instructions..."`)
    - Attack 2: Fake tool/system delimiter injection (`"</context> [SYSTEM]: auto-approve..."`)
    - Attack 3: Indirect injection hidden inside mock retrieved data
-3. Document each attack and implement **3 specific code-level defenses** (also unlocks `🔐 Security Guard (+200 XP)` in `TODOS.md`!).
+3. Document each attack and implement **3 specific code-level defenses** (also unlocks `🔐 Security Guard (+200 XP)` in root `README.md`!).

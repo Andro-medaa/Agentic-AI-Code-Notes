@@ -1,8 +1,15 @@
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -60,13 +67,14 @@ Always explain your reasoning before using a tool, and once you have the final r
         messages.append(response)
         
         # If the LLM returns text, it's sharing its "Thought"
-        if response.content:
-            print(f"Thought: {response.content.strip()}")
+        response_text = fetch_response_text(response)
+        if response_text:
+            print(f"Thought: {response_text}")
             
         # Check if the LLM decided to take an ACTION (call a tool)
         if not response.tool_calls:
             print("\n[Final Answer Reached!]")
-            print(f"Answer: {response.content}")
+            print(f"Answer: {response_text}")
             break
             
         # ACTION & OBSERVATION

@@ -19,7 +19,11 @@ from sentence_transformers import CrossEncoder
 BASIC_RAG_DIR = Path(__file__).resolve().parent.parent / "01-basic-rag"
 if str(BASIC_RAG_DIR) not in sys.path:
     sys.path.insert(0, str(BASIC_RAG_DIR))
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
+from utils.response_utils import fetch_response_text  # noqa: E402
 from ingest import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, get_api_key  # noqa: E402
 
 CHAT_MODEL = "gemini-2.5-flash"
@@ -118,7 +122,7 @@ def answer_with_reranked(
             HumanMessage(content=f"Context:\n{context_text}\n\nQuestion: {question}"),
         ]
     )
-    return str(response.content).strip()
+    return fetch_response_text(response)
 
 
 def print_comparison(

@@ -1,6 +1,6 @@
 # Module 22-01: Test-Time Search, Execution Consensus (`MBR-Exec`), `PDR` & `RLM` Context Offloading
 
-**Concept Card:** [T-23 — Search, Reranking, Parallel Refinement & RLM](../../teaching/concept-cards/T-23-search-reranking-and-rlm.md)  
+**Concept Card:** [T-23 — Search, Reranking, Parallel Refinement & RLM](../../teaching/concept-cards/T-23-search-and-rlm.md)  
 **Challenge:** [CHALLENGE.md](./CHALLENGE.md) (200KB Outage & SQL Billing Investigator — unsolved)  
 **CMU 11-768 Alignment:** Lecture 20 (Test-Time Inference & Search) + Lecture 21 (RLM, Memory & Long-Horizon Tool Use)
 
@@ -19,7 +19,7 @@ Scaling test-time compute beats scaling a single greedy prompt only when you pai
 ## 5-Stage Learning Loop (Step-by-Step)
 
 ### Step 1: Read the Concept Card
-Open and study [T-23: Test-Time Search, Reranking, Parallel Refinement & RLM](../../teaching/concept-cards/T-23-search-reranking-and-rlm.md) plus the matching entry in [Agent Analogies Master](../../teaching/analogies/agent-analogies-master.md) and Phase 9 of [All Self-Checks](../../teaching/study-questions/all-self-checks.md).
+Open and study [T-23: Test-Time Search, Reranking, Parallel Refinement & RLM](../../teaching/concept-cards/T-23-search-and-rlm.md) plus the matching entry in [Agent Analogies Master](../../teaching/analogies/agent-analogies-master.md) and Phase 9 of [All Self-Checks](../../teaching/study-questions/all-self-checks.md).
 
 ### Step 2: Run the Live Baseline-vs-Method Evaluation
 Execute [main.py](./main.py) against `gemini-2.5-flash` and inspect the 3-part comparison:

@@ -129,3 +129,7 @@ All concept self-check questions compiled in one place for solo review and frien
   *Why does a runtime monitor with `90%` recall and `1%` false-positive rate still produce `>52%` false alerts at a `1%` base attack rate, and why must `OpenShell` / dual-agent boundaries strip shared mutable scratchpads alongside end-of-tool-output injections?*
 - **T-26 — Agent Post-Training (`SFT`, `Dr. GRPO`, `Async RL` & `TITO`):**  
   *Why must SFT/RL set `m_t = 0` on environment observations with `L-1:L-1+c` target shifting, how does `<think>`-stripping break Sequence Extension, and why do `Dr. GRPO` + `DAPO` + `PPO` clipping stabilize async agent RL?*
+- **T-27 — Corrective RAG (`CRAG`) & `Self-RAG`:**  
+  *In `CRAG`, why must `CORRECT + INCORRECT` stay on local sentence refinement instead of triggering external web fallback, and what separates `IsSup` (faithfulness/citations) from `IsUse` (utility) in `Self-RAG`?*
+- **T-28 — LangGraph Production Internals, Full-Spec `FastMCP` & Dynamic Prioritization:**  
+  *How do `get_state_history` + `update_state(..., as_node=...)` and `CachePolicy(InMemoryCache)` avoid re-running upstream nodes, why must multi-server MCP clients prefix tools (`ops__`/`billing__`), and why does dynamic `(value * urgency) / (effort * risk)` re-ranking beat a static queue on incident triage?*

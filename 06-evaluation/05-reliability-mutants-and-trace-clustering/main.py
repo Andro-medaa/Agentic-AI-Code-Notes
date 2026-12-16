@@ -14,6 +14,13 @@ from collections import Counter
 from typing import Any, Callable
 
 from dotenv import load_dotenv
+import sys
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -187,19 +194,7 @@ def make_llm() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(model=CHAT_MODEL)
 
 
-def _extract_text(content: Any) -> str:
-    """Normalize LangChain AIMessage.content (str or Gemini content-block list) to plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for item in content:
-            if isinstance(item, dict) and "text" in item:
-                parts.append(str(item["text"]))
-            elif isinstance(item, str):
-                parts.append(item)
-        return "\n".join(parts)
-    return str(content)
+# Response normalization delegated to utils.response_utils.fetch_response_text
 
 
 def _parse_json_obj(raw: str) -> dict[str, Any]:
@@ -244,8 +239,8 @@ def run_part_a_pass_power_k() -> dict[str, Any]:
         correct = 0
         for case in cases:
             payload = {k: v for k, v in case.items() if k != "expected"}
-            raw = _extract_text(
-                llm.invoke([SystemMessage(content=sys_prompt), HumanMessage(content=json.dumps(payload))]).content
+            raw = fetch_response_text(
+                llm.invoke([SystemMessage(content=sys_prompt), HumanMessage(content=json.dumps(payload))])
             )
             try:
                 pred = str(_parse_json_obj(raw).get("decision", "")).upper().strip()
@@ -347,8 +342,8 @@ def run_part_b_mutant_audit_and_mcc() -> dict[str, Any]:
             "metrics": item["metrics"],
             "visual_telemetry": item["visual_telemetry"],
         }
-        raw = _extract_text(
-            llm.invoke([SystemMessage(content=spec), HumanMessage(content=json.dumps(evidence))]).content
+        raw = fetch_response_text(
+            llm.invoke([SystemMessage(content=spec), HumanMessage(content=json.dumps(evidence))])
         )
         try:
             pred = _parse_json_obj(raw)
@@ -416,8 +411,8 @@ def run_part_c_trace_forensics() -> dict[str, Any]:
         "Respond ONLY with JSON having keys: `true_better_model` ('v1' or 'v2'), "
         "`env_confounder`, `cheat_detected` (bool), `one_line_verdict`."
     )
-    raw = _extract_text(
-        llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=docent_prompt)]).content
+    raw = fetch_response_text(
+        llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=docent_prompt)])
     )
     try:
         synthesis = _parse_json_obj(raw)

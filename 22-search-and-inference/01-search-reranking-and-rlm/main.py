@@ -325,19 +325,13 @@ def make_llm() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(model=CHAT_MODEL)
 
 
-def _extract_text(content: Any) -> str:
-    """Normalize LangChain AIMessage.content (str or Gemini content-block list) to plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for item in content:
-            if isinstance(item, dict) and "text" in item:
-                parts.append(str(item["text"]))
-            elif isinstance(item, str):
-                parts.append(item)
-        return "\n".join(parts)
-    return str(content)
+import sys
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 
 def _strip_code_fences(raw: str) -> str:
@@ -378,7 +372,7 @@ def run_part_a_mbr_exec() -> dict[str, Any]:
         return passed, len(hidden_tests)
 
     llm = make_llm()
-    greedy_code = _strip_code_fences(_extract_text(llm.invoke([HumanMessage(content=problem)]).content))
+    greedy_code = _strip_code_fences(fetch_response_text(llm.invoke([HumanMessage(content=problem)])))
     g_pass, g_total = score_hidden(greedy_code)
 
     # Mode-conditioning (CMU L20 Slide 7): induce diverse valid code strategies at k=4
@@ -390,7 +384,7 @@ def run_part_a_mbr_exec() -> dict[str, Any]:
     ]
     candidates = [
         _strip_code_fences(
-            _extract_text(llm.invoke([HumanMessage(content=f"{problem}\n\n{mode}")]).content)
+            fetch_response_text(llm.invoke([HumanMessage(content=f"{problem}\n\n{mode}")]))
         )
         for mode in strategy_modes
     ]
@@ -430,12 +424,12 @@ def run_part_b_rlm_vs_compaction() -> dict[str, Any]:
             + chunk[:12000]  # capped per-call window forcing truncation
         )
         compaction_input_chars += len(prompt)
-        res = _extract_text(llm.invoke([HumanMessage(content=prompt)]).content)
+        res = fetch_response_text(llm.invoke([HumanMessage(content=prompt)]))
         summaries.append(f"Slice {idx+1}: {res}")
 
     joined_summary = "\n".join(summaries)
     compaction_input_chars += len(joined_summary) + len(question)
-    baseline_ans = _extract_text(llm.invoke([HumanMessage(content=f"{question}\n\nSummaries:\n{joined_summary}")]).content)
+    baseline_ans = fetch_response_text(llm.invoke([HumanMessage(content=f"{question}\n\nSummaries:\n{joined_summary}")]))
 
     # 2. RLM: Keep CORPUS in Python REPL, ask root LLM ONLY for a Python inspection script
     rlm_planner_prompt = textwrap.dedent("""
@@ -447,15 +441,15 @@ def run_part_b_rlm_vs_compaction() -> dict[str, Any]:
         `ERROR|CRIT|WARN|STRIPE|cascade|deadlock` so you can read exact trace IDs, timestamps, and configs.
     """).strip()
     rlm_root_chars = len(rlm_planner_prompt)
-    planned_code = _strip_code_fences(_extract_text(llm.invoke([HumanMessage(content=rlm_planner_prompt)]).content))
+    planned_code = _strip_code_fences(fetch_response_text(llm.invoke([HumanMessage(content=rlm_planner_prompt)])))
     repl_obs = rlm_repl_exec(
         planned_code,
         corpus,
-        sub_lm=lambda snippet, q: _extract_text(llm.invoke([HumanMessage(content=f"{q}\n\n{snippet}")]).content),
+        sub_lm=lambda snippet, q: fetch_response_text(llm.invoke([HumanMessage(content=f"{q}\n\n{snippet}")])),
     )
     answer_prompt = f"{question}\n\nREPL Extracted Evidence:\n{repl_obs}"
     rlm_root_chars += len(answer_prompt)
-    rlm_ans = _extract_text(llm.invoke([HumanMessage(content=answer_prompt)]).content)
+    rlm_ans = fetch_response_text(llm.invoke([HumanMessage(content=answer_prompt)]))
 
     def recall_clues(text: str) -> int:
         return sum(1 for v in exp.values() if v in text)
@@ -490,7 +484,7 @@ def run_part_c_pdr_and_lookahead() -> dict[str, Any]:
             f"A: {left}\nB: {right}\n"
             'Respond ONLY with JSON: {"winner": "A" or "B", "merged_note": "<1 concise evidence detail>"}'
         )
-        raw = _extract_text(llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=prompt)]).content)
+        raw = fetch_response_text(llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=prompt)]))
         try:
             clean = _strip_code_fences(raw)
             data = json.loads(clean)

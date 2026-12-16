@@ -1,8 +1,15 @@
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -48,7 +55,7 @@ Be helpful and concise."""
     messages.append(ai_msg)
     
     if not ai_msg.tool_calls:
-        print(f"🤖 [Agent] Response: {ai_msg.content}")
+        print(f"🤖 [Agent] Response: {fetch_response_text(ai_msg)}")
         return
 
     # 2. Process Tool Calls with HITL (Human-in-the-Loop) Check
@@ -95,7 +102,7 @@ Be helpful and concise."""
     # 3. Final LLM Call to summarize the outcome
     print("\n🤖 [Agent] Generating final response based on observations...")
     final_response = llm_with_tools.invoke(messages)
-    print(f"\n🤖 [Agent] Final Answer: {final_response.content}")
+    print(f"\n🤖 [Agent] Final Answer: {fetch_response_text(final_response)}")
 
 def main():
     if not os.environ.get("GEMINI_API_KEY"):
@@ -110,7 +117,7 @@ def main():
     
     # Scenario 2: A destructive action (requires approval - try saying 'n' first!)
     print("\n--- Scenario 2: Destructive Action ---")
-    run_secure_agent("Oh no, srv-02 is acting up! Reboot it immediately!")
+    run_secure_agent("Oh no, srv-01 is acting up! Reboot it immediately!")
 
 if __name__ == "__main__":
     main()

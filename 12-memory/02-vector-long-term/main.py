@@ -8,7 +8,13 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
 from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
@@ -106,7 +112,7 @@ def answer_with_long_term_memory(
             HumanMessage(content=question),
         ]
     )
-    return memories, str(resp.content).strip()
+    return memories, fetch_response_text(resp)
 
 
 def main() -> None:

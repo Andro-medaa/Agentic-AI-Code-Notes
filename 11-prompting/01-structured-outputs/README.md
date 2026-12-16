@@ -23,4 +23,3 @@ python 11-prompting/01-structured-outputs/main.py
 - `with_structured_output(IncidentTriageReport, include_raw=True)` returned fully validated nested Pydantic objects (`severity="high"` for Alert 1, `severity="critical"` for Alert 2 exposed key).
 - Using `Literal[...]` enums and `@field_validator` guarantees downstream code never receives unexpected strings.
 - Self-healing validation retry challenge saved in [CHALLENGE.md](CHALLENGE.md).
-

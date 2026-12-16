@@ -5,11 +5,18 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text  # noqa: E402
 
 from ingest import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, get_api_key
 
@@ -87,7 +94,7 @@ def ask_rag(
     response = llm.invoke(messages)
     return RAGResult(
         question=question,
-        answer=str(response.content).strip(),
+        answer=fetch_response_text(response),
         retrieved=retrieved,
     )
 

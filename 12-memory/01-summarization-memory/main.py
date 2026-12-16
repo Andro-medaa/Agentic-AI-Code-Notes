@@ -7,7 +7,14 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -28,7 +35,7 @@ class SummarizingMemoryChat:
     summarization_count: int = 0
 
     def _history_chars(self) -> int:
-        return sum(len(str(m.content)) for m in self.recent_messages)
+        return sum(len(fetch_response_text(m)) for m in self.recent_messages)
 
     def _maybe_compress(self) -> None:
         if len(self.recent_messages) <= KEEP_RECENT_MESSAGES:
@@ -40,7 +47,7 @@ class SummarizingMemoryChat:
         self.recent_messages = self.recent_messages[-KEEP_RECENT_MESSAGES:]
 
         transcript = "\n".join(
-            f"{'User' if isinstance(m, HumanMessage) else 'Assistant'}: {m.content}"
+            f"{'User' if isinstance(m, HumanMessage) else 'Assistant'}: {fetch_response_text(m)}"
             for m in to_compress
         )
         prompt = (
@@ -54,7 +61,7 @@ class SummarizingMemoryChat:
                 HumanMessage(content=prompt),
             ]
         )
-        self.running_summary = str(resp.content).strip()
+        self.running_summary = fetch_response_text(resp)
         self.summarization_count += 1
         print(f"  [Memory Compressed #{self.summarization_count}] summary={self.running_summary[:90]}...")
 
@@ -65,7 +72,7 @@ class SummarizingMemoryChat:
             system_parts.append(f"Conversation summary so far:\n{self.running_summary}")
 
         reply = self.llm.invoke([SystemMessage(content="\n\n".join(system_parts)), *self.recent_messages])
-        answer = str(reply.content).strip()
+        answer = fetch_response_text(reply)
         self.recent_messages.append(AIMessage(content=answer))
         self._maybe_compress()
         return answer

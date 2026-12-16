@@ -1,9 +1,16 @@
 from __future__ import annotations
 
 import os
+import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Literal
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -129,17 +136,7 @@ def guard_and_time_tools(request: ToolCallRequest, handler):
         )
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# Incident agent entrypoint
 
 
 def main() -> None:
@@ -161,7 +158,7 @@ def main() -> None:
         {"messages": [HumanMessage(content="Triage checkout-api slow responses and tell me if we need to page anyone.")]},
         context=IncidentContext(severity="SEV-3", environment="staging", incident_commander="alex"),
     )
-    print(f"Final Answer:\n{extract_text(res1['messages'][-1].content)}\n")
+    print(f"Final Answer:\n{fetch_response_text(res1['messages'][-1])}\n")
 
     print("--- Scenario 2: Prod SEV-1 Triage ---")
     res2 = agent.invoke(
@@ -177,7 +174,7 @@ def main() -> None:
         },
         context=IncidentContext(severity="SEV-1", environment="prod", incident_commander="priya"),
     )
-    print(f"Final Answer:\n{extract_text(res2['messages'][-1].content)}\n")
+    print(f"Final Answer:\n{fetch_response_text(res2['messages'][-1])}\n")
 
 
 if __name__ == "__main__":

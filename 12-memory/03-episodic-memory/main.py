@@ -8,9 +8,15 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -111,7 +117,7 @@ def main() -> None:
             HumanMessage(content=new_task),
         ]
     )
-    answer = str(reply.content).strip()
+    answer = fetch_response_text(reply)
     print(f"A:\n{answer}")
     assert "X-Pulse-Key" in answer
 

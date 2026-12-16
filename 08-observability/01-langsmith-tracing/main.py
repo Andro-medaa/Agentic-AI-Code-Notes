@@ -27,6 +27,10 @@ from langsmith import traceable  # noqa: E402
 from langsmith.run_helpers import get_current_run_tree  # noqa: E402
 
 TRAJ_DIR = Path(__file__).resolve().parent.parent.parent / "06-evaluation" / "03-trajectory-eval"
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text  # noqa: E402
 _spec = importlib.util.spec_from_file_location("traj_agent_module", TRAJ_DIR / "main.py")
 assert _spec and _spec.loader
 traj_agent = importlib.util.module_from_spec(_spec)
@@ -96,7 +100,7 @@ def print_local_span_summary(trace_result: dict) -> None:
             preview = str(msg.content).replace("\n", " ")[:75]
             print(f"  {idx}. [Tool Output] {preview}")
         elif isinstance(msg, AIMessage):
-            print(f"  {idx}. [LLM Final] {msg.content}")
+            print(f"  {idx}. [LLM Final] {fetch_response_text(msg)}")
 
 
 def main() -> None:

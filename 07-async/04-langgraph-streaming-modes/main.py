@@ -2,7 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sys
+from pathlib import Path
 from typing import Any, TypedDict
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -25,17 +32,7 @@ class ETLState(TypedDict):
     summary: str
 
 
-def extract_chunk_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini message chunk content into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        )
-    return ""
+# Streaming chunk & full message extraction handled via utils.response_utils.fetch_response_text
 
 
 async def extract_batch(state: ETLState) -> dict:
@@ -94,7 +91,7 @@ async def summarize_run(state: ETLState) -> dict:
             HumanMessage(content=prompt),
         ]
     )
-    summary_text = extract_chunk_text(response.content)
+    summary_text = fetch_response_text(response)
     writer({"stage": "publish", "status": "done", "pct": 100})
     return {"summary": summary_text}
 
@@ -148,7 +145,7 @@ async def demo_multi_mode_streaming(app) -> None:
 
         elif mode == "messages":
             msg_chunk, metadata = chunk
-            text = extract_chunk_text(getattr(msg_chunk, "content", ""))
+            text = fetch_response_text(msg_chunk, strip=False)
             if text:
                 if not token_header_printed:
                     node_tag = metadata.get("langgraph_node", "?")

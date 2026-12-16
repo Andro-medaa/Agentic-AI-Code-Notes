@@ -21,7 +21,11 @@ from langgraph.graph.message import add_messages
 UNIT_TOOLS_DIR = Path(__file__).resolve().parent.parent / "01-unit-testing-tools"
 if str(UNIT_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(UNIT_TOOLS_DIR))
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
+from utils.response_utils import fetch_response_text  # noqa: E402
 import tools as unit_tools  # noqa: E402
 from tools import calculate_overage_cost, lookup_workspace_plan, read_doc_snippet  # noqa: E402
 
@@ -217,7 +221,7 @@ def main() -> None:
             f"Subset={report['modes']['subset']} | WithinBudget={report['within_budget']} | "
             f"ArgsOK={report['args_ok']} -> {'PASS' if report['passed'] else 'FAIL'}"
         )
-        print(f"Final Answer: {state['messages'][-1].content}")
+        print(f"Final Answer: {fetch_response_text(state['messages'][-1])}")
 
     assert all_passed, "One or more trajectory evaluation cases failed!"
     print("\nAll trajectory evaluations PASSED.")

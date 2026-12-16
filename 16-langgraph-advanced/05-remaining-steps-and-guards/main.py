@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 from typing import Any, Literal, TypedDict
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -94,12 +101,7 @@ def synthesize_brief(state: MarketMapperState) -> dict:
             ),
         ]
     )
-    text = resp.content
-    if isinstance(text, list):
-        text = "\n".join(
-            p.get("text", "") for p in text if isinstance(p, dict) and p.get("type") == "text"
-        ).strip()
-    return {"status": status, "final_brief": str(text)}
+    return {"status": status, "final_brief": fetch_response_text(resp)}
 
 
 def build_mapper_graph():

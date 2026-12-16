@@ -3,9 +3,15 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 import duckdb
 from dotenv import load_dotenv
@@ -217,17 +223,7 @@ def inspect_kv_prefix_and_usage(request: ModelRequest, handler) -> ModelResponse
     return response
 
 
-def extract_text(content: Any) -> str:
-    """Normalize str or list-of-dict Gemini content blocks into plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ).strip()
-    return str(content)
+# KV-prefix audit & Part 1/2 entrypoints
 
 
 def part_1_offloading_and_kv_prefix(gemini: ChatGoogleGenerativeAI) -> None:
@@ -276,7 +272,7 @@ def part_1_offloading_and_kv_prefix(gemini: ChatGoogleGenerativeAI) -> None:
             ]
         }
     )
-    print(f"Answer:\n{extract_text(res['messages'][-1].content)}\n")
+    print(f"Answer:\n{fetch_response_text(res['messages'][-1])}\n")
 
 
 def part_2_llm_tool_selector(gemini: ChatGoogleGenerativeAI) -> None:
@@ -319,7 +315,7 @@ def part_2_llm_tool_selector(gemini: ChatGoogleGenerativeAI) -> None:
             ]
         }
     )
-    print(f"Answer:\n{extract_text(res['messages'][-1].content)}\n")
+    print(f"Answer:\n{fetch_response_text(res['messages'][-1])}\n")
 
 
 def main() -> None:

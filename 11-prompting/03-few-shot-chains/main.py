@@ -7,7 +7,13 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 import yaml
 from dotenv import load_dotenv
@@ -75,7 +81,7 @@ def main() -> None:
 
     print("=== Phase 6.1.3: External YAML Few-Shot Classifier ===")
     for text, expected in test_cases:
-        predicted = str(chain.invoke({"user_input": text}).content).strip()
+        predicted = fetch_response_text(chain.invoke({"user_input": text}))
         status = "PASS" if predicted == expected else f"FAIL (expected {expected})"
         print(f"  [{status}] '{text[:58]}...' -> {predicted}")
         assert predicted == expected

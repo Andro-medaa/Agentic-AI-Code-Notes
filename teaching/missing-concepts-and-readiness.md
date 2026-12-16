@@ -17,7 +17,7 @@ You already know more than enough architecture, RAG, evaluation, async, observab
 3. **Durable Persistent Checkpointers (`SqliteSaver` / `PostgresSaver`) + `interrupt()`**
    - *Why it matters:* `MemorySaver` vanishes if the Python process restarts. Production HITL agents waiting hours/days for human approval need database-backed checkpoints and LangGraph's `interrupt()` primitive.
 4. **Hybrid Search (BM25 + Dense Vectors + Reciprocal Rank Fusion)**
-   - *Why it matters:* Pure vector embeddings struggle on exact error codes (`PULSE_429`, `ERR_CONNECTION_RESET`). Combining lexical BM25 + dense vectors before cross-encoder reranking fixes exact-match blind spots (saved in [Challenge 5.3](../../05-rag/03-rag-with-reranking/CHALLENGE.md)).
+   - *Why it matters:* Pure vector embeddings struggle on exact error codes (`PULSE_429`, `ERR_CONNECTION_RESET`). Combining lexical BM25 + dense vectors before cross-encoder reranking fixes exact-match blind spots (saved in [Challenge 5.3](../05-rag/03-rag-with-reranking/CHALLENGE.md)).
 5. **Multimodal & Browser / Computer-Use Loops**
    - *Why it matters:* Modern agents inspect screenshots, PDFs with charts, and live DOMs (e.g., Playwright action → screenshot observation → verify state).
 
@@ -25,9 +25,9 @@ You already know more than enough architecture, RAG, evaluation, async, observab
 
 ## Recommended Next Sequence
 
-1. **Read 2 foundational resources first** from [TODOS.md](../../TODOS.md):
+1. **Read 2 foundational resources first** from [README.md](../README.md):
    - *Anthropic: Building Effective Agents*
    - *LangGraph Conceptual Guide*
-2. **Do a fun "Boss Pass" on 3–5 saved `CHALLENGE.md` files** (especially [05-rag/01-basic-rag/CHALLENGE.md](../../05-rag/01-basic-rag/CHALLENGE.md), [06-evaluation/03-trajectory-eval/CHALLENGE.md](../../06-evaluation/03-trajectory-eval/CHALLENGE.md), [10-security/01-prompt-injection/CHALLENGE.md](../../10-security/01-prompt-injection/CHALLENGE.md)).
-3. **Quiz your friend (or yourself)** with [teaching/study-questions/all-self-checks.md](../study-questions/all-self-checks.md) + [teaching/analogies/agent-analogies-master.md](../analogies/agent-analogies-master.md).
-4. **Build Phase 7 (`19-challenges/` & `20-mini-projects/`)** following [CURRICULUM_ROADMAP.md](../CURRICULUM_ROADMAP.md)!
+2. **Do a fun "Boss Pass" on 3–5 saved `CHALLENGE.md` files** (especially [05-rag/01-basic-rag/CHALLENGE.md](../05-rag/01-basic-rag/CHALLENGE.md), [06-evaluation/03-trajectory-eval/CHALLENGE.md](../06-evaluation/03-trajectory-eval/CHALLENGE.md), [10-security/01-prompt-injection/CHALLENGE.md](../10-security/01-prompt-injection/CHALLENGE.md)).
+3. **Quiz your friend (or yourself)** with [teaching/study-questions/all-self-checks.md](./study-questions/all-self-checks.md) + [teaching/analogies/agent-analogies-master.md](./analogies/agent-analogies-master.md).
+4. **Build Phase 7 (`19-challenges/` & `20-mini-projects/`)** following [README.md](../README.md)!

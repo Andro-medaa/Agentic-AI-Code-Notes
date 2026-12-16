@@ -7,7 +7,13 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
@@ -129,7 +135,7 @@ def main() -> None:
         ai_msg = llm.invoke(messages)
         messages.append(ai_msg)
         if not isinstance(ai_msg, AIMessage) or not ai_msg.tool_calls:
-            print(f"A: {ai_msg.content}")
+            print(f"A: {fetch_response_text(ai_msg)}")
             break
         for call in ai_msg.tool_calls:
             out = tools_by_name[call["name"]].invoke(call["args"])

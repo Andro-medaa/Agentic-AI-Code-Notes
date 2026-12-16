@@ -1,8 +1,15 @@
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, ToolMessage
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 # Load environment variables
 load_dotenv()
@@ -72,10 +79,10 @@ def main():
         # 5. Second LLM Call (LLM reads the tool output to formulate a final human-readable answer)
         print("\n[LLM is generating final response based on tool output...]")
         final_response = llm_with_tools.invoke(messages)
-        print(f"\nFinal AI Response: {final_response.content}")
+        print(f"\nFinal AI Response: {fetch_response_text(final_response)}")
     else:
         # The LLM answered directly without needing a tool
-        print(f"\nFinal AI Response: {ai_msg.content}")
+        print(f"\nFinal AI Response: {fetch_response_text(ai_msg)}")
 
 if __name__ == "__main__":
     main()

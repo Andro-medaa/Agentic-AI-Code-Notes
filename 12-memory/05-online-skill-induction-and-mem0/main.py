@@ -157,19 +157,13 @@ def make_llm() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(model=CHAT_MODEL)
 
 
-def _extract_text(content: Any) -> str:
-    """Normalize LangChain AIMessage.content (str or Gemini content-block list) to plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for item in content:
-            if isinstance(item, dict) and "text" in item:
-                parts.append(str(item["text"]))
-            elif isinstance(item, str):
-                parts.append(item)
-        return "\n".join(parts)
-    return str(content)
+import sys
+from pathlib import Path
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from utils.response_utils import fetch_response_text
 
 
 def _parse_json_obj(raw: str) -> dict[str, Any]:
@@ -210,8 +204,8 @@ def run_part_a_mem0_crud() -> dict[str, Any]:
             "such as `saas_sales_tax`, `vip20_coupon`, or `shipping_policy`.\n"
             'Respond ONLY with JSON: {"op": "ADD"|"UPDATE"|"DELETE"|"NOOP", "key": "<key>", "text": "<clean fact>"}'
         )
-        raw = _extract_text(
-            llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=prompt)]).content
+        raw = fetch_response_text(
+            llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=prompt)])
         )
         try:
             parsed = _parse_json_obj(raw)
@@ -221,12 +215,12 @@ def run_part_a_mem0_crud() -> dict[str, Any]:
             ops_log.append({"op": "ERROR", "key": str(exc)[:40]})
 
     invoice_q = "Given ONLY the memory records below, calculate the exact total USD due for a $200.00 SaaS order. Reply ONLY with a number like 233.00."
-    naive_ans = _extract_text(
-        llm.invoke([HumanMessage(content=f"{invoice_q}\n\nMemory:\n" + "\n".join(naive_append))]).content
-    ).strip()
-    mem0_ans = _extract_text(
-        llm.invoke([HumanMessage(content=f"{invoice_q}\n\nMemory:\n{json.dumps(mem0.list_active())}")]).content
-    ).strip()
+    naive_ans = fetch_response_text(
+        llm.invoke([HumanMessage(content=f"{invoice_q}\n\nMemory:\n" + "\n".join(naive_append))])
+    )
+    mem0_ans = fetch_response_text(
+        llm.invoke([HumanMessage(content=f"{invoice_q}\n\nMemory:\n{json.dumps(mem0.list_active())}")])
+    )
 
     print(f"Naive Append Entries    : {len(naive_append)} conflicting bullets -> answered: {naive_ans}")
     print(f"Mem0 CRUD Ops Executed  : {ops_log}")
@@ -269,7 +263,7 @@ def run_part_b_asi_skill_induction() -> dict[str, Any]:
         "- Step 3: Remove `,`, `$`, `€`, `£`, `USD`, `EUR`, `GBP`, and spaces using `.replace(...)`.\n"
         "- Step 4: Parse `float(...)`, negate if `neg`, multiply by `fx_rates.get(currency, 1.0)`, and return `round(val, 2)`."
     )
-    induced_code = _strip_code_fences(_extract_text(llm.invoke([HumanMessage(content=induce_prompt)]).content))
+    induced_code = _strip_code_fences(fetch_response_text(llm.invoke([HumanMessage(content=induce_prompt)])))
     admit_res = verify_and_admit_skill(induced_code, "normalize_invoice_amount", unit_tests)
     attempts = 1
     if not admit_res["admitted"]:
@@ -279,7 +273,7 @@ def run_part_b_asi_skill_induction() -> dict[str, Any]:
             f"Candidate code:\n```python\n{induced_code}\n```\n\n"
             "Fix the bug using pure Python string ops only (NO imports) and return ONLY the corrected `normalize_invoice_amount(raw, fx_rates)` function."
         )
-        induced_code = _strip_code_fences(_extract_text(llm.invoke([HumanMessage(content=repair_prompt)]).content))
+        induced_code = _strip_code_fences(fetch_response_text(llm.invoke([HumanMessage(content=repair_prompt)])))
         admit_res = verify_and_admit_skill(induced_code, "normalize_invoice_amount", unit_tests)
     print(f"Induced Skill Gate      : admitted={admit_res['admitted']} on attempt {attempts} ({admit_res['reason']})")
 
@@ -321,8 +315,8 @@ def run_part_c_reasoning_bank_and_trove() -> dict[str, Any]:
         f"Failures: {json.dumps(failed_traces)}\n"
         'Respond ONLY with JSON: {"cautions": [{"rule": "...", "trigger": "..."}]}'
     )
-    raw = _extract_text(
-        llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=rb_prompt)]).content
+    raw = fetch_response_text(
+        llm.invoke([SystemMessage(content="Return strict JSON only."), HumanMessage(content=rb_prompt)])
     )
     try:
         cautions = _parse_json_obj(raw).get("cautions", [])

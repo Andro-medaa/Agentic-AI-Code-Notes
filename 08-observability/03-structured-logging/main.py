@@ -16,6 +16,10 @@ from pathlib import Path
 from langchain_core.messages import HumanMessage
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+from utils.response_utils import fetch_response_text  # noqa: E402
+
 CB_PATH = ROOT_DIR / "08-observability" / "02-custom-callbacks" / "main.py"
 _spec = importlib.util.spec_from_file_location("callbacks_module", CB_PATH)
 assert _spec and _spec.loader
@@ -52,7 +56,7 @@ def run_logged_query(app, api_key: str, question: str, log_path: Path) -> str:
             {"messages": [HumanMessage(content=question)], "steps": 0},
             config={"callbacks": [tracker]},
         )
-        final_answer = str(result["messages"][-1].content).strip()
+        final_answer = fetch_response_text(result["messages"][-1])
     except Exception as exc:
         run_status = f"error: {type(exc).__name__}"
         write_json_event(log_path, "run_error", run_id, error=str(exc))
